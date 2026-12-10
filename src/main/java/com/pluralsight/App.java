@@ -1,13 +1,31 @@
 package com.pluralsight;
+import org.apache.commons.dbcp2.BasicDataSource;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 
 public class App {
     public static void main(String[] args) {
-        String password = System.getenv("DB_PASSWORD");
+        BasicDataSource dataSource = new BasicDataSource();
+        dataSource.setUrl("jdbc:mysql://localhost:3306/northwind");
+        dataSource.setUsername("root");
+        dataSource.setPassword(System.getenv("DB_PASSWORD"));
 
-        if (password == null) {
-            System.out.println("DB_PASSWORD is not set");
-        } else {
-            System.out.println("DB_PASSWORD is set (" + password.length() + " characters)");
+        String sql = "SELECT ProductName FROM Products";
+
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet results = statement.executeQuery()) {
+
+            while (results.next()) {
+                String name = results.getString("ProductName");
+                System.out.println(name);
+            }
+
+        } catch (SQLException e) {
+            System.out.println("There was a error getting the data.");
+            e.printStackTrace();
         }
     }
 }
